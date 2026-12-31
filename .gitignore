@@ -1,0 +1,7 @@
+output/*
+!output/README.md
+dl/
+logs/
+buildroot-*/
+*.dtb
+nexus-probe.txt

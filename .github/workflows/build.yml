@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       ram:
-        description: Tipo de RAM do aparelho
+        description: Perfil DRAM do aparelho (não é possível deduzir apenas pelos 1 GB)
         type: choice
         options: [DDR4, DDR3]
         default: DDR4
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Dependencias
-        run: sudo apt-get update && sudo apt-get install -y build-essential bc cpio rsync unzip file wget jq squashfs-tools mtools dosfstools fdisk
+        run: sudo apt-get update && sudo apt-get install -y build-essential bc cpio rsync unzip file wget jq squashfs-tools mtools dosfstools fdisk libdrm-dev
       - uses: actions/cache@v4
         with:
           path: dl
