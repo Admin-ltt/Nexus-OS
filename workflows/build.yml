@@ -1,0 +1,48 @@
+name: NEXUS OS M1
+on:
+  workflow_dispatch:
+    inputs:
+      ram:
+        description: Tipo de RAM do aparelho
+        type: choice
+        options: [DDR4, DDR3]
+        default: DDR4
+defaults:
+  run:
+    shell: bash
+env:
+  BR: buildroot-2026.11
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias
+        run: sudo apt-get update && sudo apt-get install -y build-essential bc cpio rsync unzip file wget jq squashfs-tools mtools dosfstools fdisk
+      - uses: actions/cache@v4
+        with:
+          path: dl
+          key: dl-buildroot-2026.11
+      - name: Verificacoes
+        run: mkdir -p logs && sh scripts/check.sh 2>&1 | tee logs/check.log
+      - name: Sistema (Buildroot)
+        run: |
+          wget -q https://buildroot.org/downloads/$BR.tar.xz && tar xf $BR.tar.xz
+          make -C $BR O=$PWD/output/br BR2_EXTERNAL=$PWD/buildroot BR2_DL_DIR=$PWD/dl nexus_rg34xxsp_defconfig 2>&1 | tee logs/buildroot.log
+          make -C $BR O=$PWD/output/br BR2_DL_DIR=$PWD/dl 2>&1 | tee -a logs/buildroot.log
+      - name: Montar imagem
+        run: bash scripts/assemble-image.sh ${{ inputs.ram }} 2>&1 | tee logs/assemble.log
+      - name: Verificar imagem
+        run: bash scripts/verify-image.sh 2>&1 | tee logs/verify.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-OS-M1-RG34XXSP-${{ inputs.ram }}
+          path: |
+            output/images/NEXUS-OS-M1-RG34XXSP.img
+            output/images/NEXUS-OS-M1-RG34XXSP.img.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: logs/

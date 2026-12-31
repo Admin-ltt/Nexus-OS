@@ -1,3 +1,0 @@
-# output
-
-Gerado pela compilação.
